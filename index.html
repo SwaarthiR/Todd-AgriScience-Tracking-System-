@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BDR Pipeline Dashboard — Swaarthi Ramanan</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #0d0d0d; color: #fff; font-family: Arial, sans-serif; min-height: 100vh; padding: 32px; }
+.dash { max-width: 960px; margin: 0 auto; }
+.header { border-bottom: 1px solid #2d2d2d; padding-bottom: 20px; margin-bottom: 24px; }
+.header h1 { font-size: 26px; font-weight: 700; color: #fff; letter-spacing: 0.04em; }
+.header p { font-size: 13px; color: #888; margin-top: 6px; }
+.tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 4px; margin-right: 8px; letter-spacing: 0.06em; }
+.tag.blue { background: #2d6cdf; color: #fff; }
+.tag.green { background: #1a3a1a; color: #4ade80; }
+.kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px; }
+.kpi { background: #1a1a1a; border: 1px solid #2a2a2a; border-radius: 12px; padding: 16px 18px; }
+.kpi.accent { border-color: #2d6cdf; }
+.kpi .label { font-size: 11px; color: #888; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; }
+.kpi .value { font-size: 32px; font-weight: 700; color: #fff; line-height: 1; }
+.kpi.accent .value { color: #2d6cdf; }
+.kpi .value span { font-size: 14px; color: #2d6cdf; font-weight: 500; margin-left: 4px; }
+.charts-row { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; margin-bottom: 24px; }
+.chart-card, .table-card { background: #1a1a1a; border: 1px solid #2a2a2a; border-radius: 12px; padding: 20px; }
+.chart-card h3, .table-card h3 { font-size: 12px; font-weight: 700; color: #aaa; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 14px; }
+.legend { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; font-size: 11px; color: #888; }
+.legend span { display: flex; align-items: center; gap: 5px; }
+.dot { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+.funnel-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+th { color: #555; font-size: 10px; text-transform: uppercase; letter-spacing: 0.08em; padding: 6px 8px; border-bottom: 1px solid #2a2a2a; text-align: left; }
+td { padding: 9px 8px; border-bottom: 1px solid #1f1f1f; color: #bbb; }
+tr:last-child td { border-bottom: none; }
+.pill { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 20px; }
+.pill.won { background: #0f3320; color: #4ade80; }
+.pill.active { background: #1a2a40; color: #60a5fa; }
+.bar-bg { background: #2a2a2a; border-radius: 4px; height: 6px; width: 100%; margin-top: 4px; }
+.bar-fill { border-radius: 4px; height: 6px; }
+.footer { margin-top: 24px; padding-top: 16px; border-top: 1px solid #2a2a2a; font-size: 11px; color: #444; text-align: center; }
+@media (max-width: 680px) {
+  .kpi-row { grid-template-columns: repeat(2, 1fr); }
+  .charts-row, .funnel-row { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="dash">
+  <div class="header">
+    <p><span class="tag blue">TODD AGRISCIENCE</span><span class="tag green">BDR INTERNSHIP</span></p>
+    <h1 style="margin-top:10px;">Sales Pipeline Dashboard</h1>
+    <p>Oct 2024 – Feb 2025 &nbsp;·&nbsp; Western US Territory &nbsp;·&nbsp; 55 Accounts Managed</p>
+  </div>
+  <div class="kpi-row">
+    <div class="kpi accent"><div class="label">Total Accounts</div><div class="value">55<span>managed</span></div></div>
+    <div class="kpi"><div class="label">Discovery Calls</div><div class="value">38<span>held</span></div></div>
+    <div class="kpi"><div class="label">Proposals Sent</div><div class="value">5<span>tailored</span></div></div>
+    <div class="kpi accent"><div class="label">Conversion Rate</div><div class="value">15<span>%</span></div></div>
+  </div>
+  <div class="charts-row">
+    <div class="chart-card">
+      <h3>Pipeline by stage</h3>
+      <div class="legend">
+        <span><span class="dot" style="background:#2d6cdf;"></span>Active</span>
+        <span><span class="dot" style="background:#4ade80;"></span>Won</span>
+        <span><span class="dot" style="background:#f87171;"></span>Lost</span>
+      </div>
+      <div style="position:relative;width:100%;height:240px;">
+        <canvas id="stageChart" role="img" aria-label="Bar chart showing pipeline accounts by stage">Pipeline stage breakdown.</canvas>
+      </div>
+    </div>
+    <div class="chart-card">
+      <h3>Outreach channel mix</h3>
+      <div class="legend">
+        <span><span class="dot" style="background:#2d6cdf;"></span>Cold Call</span>
+        <span><span class="dot" style="background:#60a5fa;"></span>Email</span>
+        <span><span class="dot" style="background:#4ade80;"></span>LinkedIn</span>
+        <span><span class="dot" style="background:#a78bfa;"></span>Referral</span>
+        <span><span class="dot" style="background:#fbbf24;"></span>Event</span>
+      </div>
+      <div style="position:relative;width:100%;height:240px;">
+        <canvas id="channelChart" role="img" aria-label="Doughnut chart of outreach channel distribution">Channel mix breakdown.</canvas>
+      </div>
+    </div>
+  </div>
+  <div class="funnel-row">
+    <div class="table-card">
+      <h3>Conversion funnel</h3>
+      <table>
+        <thead><tr><th>Stage</th><th>Accounts</th><th>Progress</th><th>Rate</th></tr></thead>
+        <tbody>
+          <tr><td>Prospected</td><td>55</td><td><div class="bar-bg"><div class="bar-fill" style="width:100%;background:#2d6cdf;"></div></div></td><td><span class="pill active">100%</span></td></tr>
+          <tr><td>Contacted</td><td>48</td><td><div class="bar-bg"><div class="bar-fill" style="width:87%;background:#2d6cdf;"></div></div></td><td><span class="pill active">87%</span></td></tr>
+          <tr><td>Discovery</td><td>38</td><td><div class="bar-bg"><div class="bar-fill" style="width:69%;background:#2d6cdf;"></div></div></td><td><span class="pill active">69%</span></td></tr>
+          <tr><td>Proposal</td><td>5</td><td><div class="bar-bg"><div class="bar-fill" style="width:9%;background:#2d6cdf;"></div></div></td><td><span class="pill active">9%</span></td></tr>
+          <tr><td style="color:#4ade80;font-weight:700;">Closed Won</td><td style="color:#4ade80;font-weight:700;">2</td><td><div class="bar-bg"><div class="bar-fill" style="width:15%;background:#4ade80;"></div></div></td><td><span class="pill won">15%</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="table-card">
+      <h3>Key performance indicators</h3>
+      <table>
+        <thead><tr><th>Metric</th><th style="text-align:right;">Value</th></tr></thead>
+        <tbody>
+          <tr><td>Partnerships closed</td><td style="text-align:right;color:#4ade80;font-weight:700;">2</td></tr>
+          <tr><td>Win rate</td><td style="text-align:right;color:#2d6cdf;font-weight:700;">15%</td></tr>
+          <tr><td>Decision-makers reached</td><td style="text-align:right;">38</td></tr>
+          <tr><td>Proposals delivered</td><td style="text-align:right;">5</td></tr>
+          <tr><td>Avg deal value (est.)</td><td style="text-align:right;">$12,500</td></tr>
+          <tr><td>Total won revenue (est.)</td><td style="text-align:right;color:#4ade80;font-weight:700;">$25,000</td></tr>
+          <tr><td>Pipeline in progress (est.)</td><td style="text-align:right;color:#2d6cdf;">$337,500</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="footer">Swaarthi Ramanan &nbsp;·&nbsp; Todd Agriscience BDR Internship &nbsp;·&nbsp; Oct 2024 – Feb 2025 &nbsp;·&nbsp; Western US Territory</div>
+</div>
+<script>
+const gc = '#2a2a2a', tc = '#666';
+new Chart(document.getElementById('stageChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Prospect','Contacted','Discovery','Proposal','Negotiation','Won','Lost'],
+    datasets: [{ data: [10,12,11,8,7,2,5], backgroundColor: ['#2d6cdf','#2d6cdf','#2d6cdf','#2d6cdf','#2d6cdf','#4ade80','#f87171'], borderRadius: 4, barThickness: 26 }]
+  },
+  options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { backgroundColor: '#1a1a1a', borderColor: '#2a2a2a', borderWidth: 1, titleColor: '#fff', bodyColor: '#888', callbacks: { label: c => ' ' + c.parsed.y + ' accounts' } } }, scales: { x: { ticks: { color: tc, font: { size: 10 }, maxRotation: 30 }, grid: { color: gc }, border: { color: gc } }, y: { ticks: { color: tc, font: { size: 10 }, stepSize: 3 }, grid: { color: gc }, border: { color: gc } } } }
+});
+new Chart(document.getElementById('channelChart'), {
+  type: 'doughnut',
+  data: { labels: ['Cold Call','Email','LinkedIn','Referral','Event'], datasets: [{ data: [35,28,20,10,7], backgroundColor: ['#2d6cdf','#60a5fa','#4ade80','#a78bfa','#fbbf24'], borderColor: '#0d0d0d', borderWidth: 3, hoverOffset: 6 }] },
+  options: { responsive: true, maintainAspectRatio: false, cutout: '62%', plugins: { legend: { display: false }, tooltip: { backgroundColor: '#1a1a1a', borderColor: '#2a2a2a', borderWidth: 1, titleColor: '#fff', bodyColor: '#888', callbacks: { label: c => ' ' + c.label + ': ' + c.parsed + '%' } } } }
+});
+</script>
+</body>
+</html>
